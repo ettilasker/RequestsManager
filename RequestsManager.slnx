@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/RequestsManager.Api/RequestsManager.Api.csproj" />
+    <Project Path="backend/RequestsManager.Tests/RequestsManager.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/RequestsManager.PerfReport/RequestsManager.PerfReport.csproj" />
+  </Folder>
+</Solution>

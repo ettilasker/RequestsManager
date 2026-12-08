@@ -1,0 +1,50 @@
+# בקשות לדוגמה. אפשר להריץ אותן ישירות מ-Visual Studio, מ-Rider, או מ-VS Code עם תוסף REST Client.
+# תיעוד אינטראקטיבי מלא: http://localhost:5202/scalar
+
+@baseUrl = http://localhost:5202
+
+### רשימה: עמוד ראשון (ברירת מחדל: 20 פניות, מהחדשה לישנה)
+GET {{baseUrl}}/api/requests
+
+### סינון משולב: סטטוסים, עדיפות, מטפל, טווח תאריכים ומיון
+GET {{baseUrl}}/api/requests?status=New&status=InProgress&priority=High&assignedTo=דנה כהן&createdFrom=2026-01-01T00:00:00%2B02:00&createdTo=2026-07-01T00:00:00%2B03:00&sortBy=priority&sortDirection=asc
+
+### חיפוש טקסט בכותרת ובשם הארגון
+GET {{baseUrl}}/api/requests?search=ערעור&page=2&pageSize=10
+
+### פנייה בודדת
+GET {{baseUrl}}/api/requests/50000
+
+### נתונים מסכמים (Aggregations)
+GET {{baseUrl}}/api/requests/summary
+
+### חוקי מעבר סטטוס
+GET {{baseUrl}}/api/requests/status-transitions
+
+### עדכון סטטוס. "version" הוא הערך שהתקבל בשליפה. שליחה חוזרת של אותו version ⇒ 409
+PATCH {{baseUrl}}/api/requests/100000/status
+Content-Type: application/json
+
+{ "newStatus": "Waiting", "version": 1, "changedBy": "דנה כהן" }
+
+### היסטוריית שינויים
+GET {{baseUrl}}/api/requests/100000/history
+
+### עדכון Bulk (Partial Success): פנייה שלא קיימת לא מפילה את האחרות
+POST {{baseUrl}}/api/requests/bulk-status
+Content-Type: application/json
+
+{
+  "newStatus": "InProgress",
+  "changedBy": "יוסי לוי",
+  "items": [
+    { "id": 99998, "version": 1 },
+    { "id": 999999, "version": 1 }
+  ]
+}
+
+### שגיאה: גודל עמוד מעל המותר ⇒ 400
+GET {{baseUrl}}/api/requests?pageSize=1000
+
+### שגיאה: פנייה שלא קיימת ⇒ 404
+GET {{baseUrl}}/api/requests/999999

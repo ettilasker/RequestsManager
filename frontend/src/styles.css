@@ -1,0 +1,123 @@
+/* עיצוב בסיסי ומשותף. המבדק לא בוחן עיצוב גרפי, ולכן אין ספריית UI: CSS פשוט וקריא. */
+
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-alt: #f9fafb;
+  --border: #e2e5ea;
+  --text: #1f2933;
+  --muted: #616e7c;
+  --accent: #2f6fde;
+  --accent-soft: #eaf1fd;
+  --danger: #c62828;
+  --warning: #9a5b00;
+  --success: #2e7d32;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* תגיות סטטוס ועדיפות */
+.badge {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.status-New { background: #e3f2fd; color: #0d47a1; }
+.status-InProgress { background: #fff3e0; color: #8a4b00; }
+.status-Waiting { background: #f3e5f5; color: #6a1b9a; }
+.status-Completed { background: #e8f5e9; color: #1b5e20; }
+
+.priority-Low { background: #eceff1; color: #455a64; }
+.priority-Medium { background: #fff8e1; color: #7a5c00; }
+.priority-High { background: #ffebee; color: #b71c1c; }
+
+/* הודעות */
+.alert {
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 6px;
+  border: 1px solid;
+}
+
+.alert-error { border-color: #f5c2c0; background: #fdecea; color: var(--danger); }
+.alert-conflict { border-color: #f3d19c; background: #fff4e0; color: var(--warning); }
+.alert-success { border-color: #b7dfb9; background: #edf7ee; color: var(--success); }

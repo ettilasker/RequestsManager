@@ -1,0 +1,40 @@
+<section class="panel summary" aria-labelledby="summary-title" [attr.aria-busy]="state().loading">
+  <header class="summary-header">
+    <h2 id="summary-title">תמונת מצב</h2>
+    @if (state().data; as summary) {
+      <span class="muted">נכון ל-{{ summary.generatedAt | localDateTime }}</span>
+    }
+  </header>
+
+  @if (state().error; as error) {
+    <div class="alert alert-error" role="alert">
+      {{ error }}
+      <button type="button" class="link" (click)="retry.emit()">נסו שוב</button>
+    </div>
+  } @else if (state().data; as summary) {
+    <div class="cards">
+      <div class="card card-total">
+        <span class="card-value">{{ summary.totalCount.toLocaleString() }}</span>
+        <span class="card-label">סה״כ פניות</span>
+      </div>
+      <div class="card card-open">
+        <span class="card-value">{{ summary.openCount.toLocaleString() }}</span>
+        <span class="card-label">פתוחות</span>
+      </div>
+      @for (item of summary.byStatus; track item.status) {
+        <div class="card">
+          <span class="card-value">{{ item.count.toLocaleString() }}</span>
+          <span class="card-label"><span class="badge status-{{ item.status }}">{{ statusLabels[item.status] }}</span></span>
+        </div>
+      }
+    </div>
+    <p class="priority-line">
+      לפי עדיפות:
+      @for (item of summary.byPriority; track item.priority) {
+        <span class="badge priority-{{ item.priority }}">{{ priorityLabels[item.priority] }}: {{ item.count.toLocaleString() }}</span>
+      }
+    </p>
+  } @else {
+    <p class="muted">טוען נתונים מסכמים…</p>
+  }
+</section>

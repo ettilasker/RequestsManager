@@ -1,0 +1,22 @@
+<nav class="paginator" aria-label="דפדוף">
+  <span class="info">
+    עמוד {{ page().toLocaleString() }} מתוך {{ totalPages().toLocaleString() }}
+    · {{ totalCount().toLocaleString() }} פניות
+  </span>
+
+  <div class="buttons">
+    <button type="button" class="secondary" [disabled]="disabled() || page() <= 1" (click)="pageChange.emit(1)">ראשון</button>
+    <button type="button" class="secondary" [disabled]="disabled() || page() <= 1" (click)="pageChange.emit(page() - 1)">הקודם</button>
+    <button type="button" class="secondary" [disabled]="disabled() || page() >= totalPages()" (click)="pageChange.emit(page() + 1)">הבא</button>
+    <button type="button" class="secondary" [disabled]="disabled() || page() >= totalPages()" (click)="pageChange.emit(totalPages())">אחרון</button>
+  </div>
+
+  <label class="size">
+    שורות בעמוד
+    <select [disabled]="disabled()" (change)="pageSizeChange.emit(pageSizeOf($event))">
+      @for (size of pageSizes; track size) {
+        <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+      }
+    </select>
+  </label>
+</nav>

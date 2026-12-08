@@ -1,0 +1,79 @@
+<aside class="panel details" aria-labelledby="details-title">
+  <header class="details-header">
+    <h2 id="details-title">פנייה מס׳ {{ request().id }}</h2>
+    <button type="button" class="link" aria-label="סגירת פרטי הפנייה" (click)="closed.emit()">✕</button>
+  </header>
+
+  <h3 class="title">{{ request().title }}</h3>
+
+  <dl class="props">
+    <dt>ארגון</dt>
+    <dd>{{ request().organizationName }}</dd>
+    <dt>סטטוס</dt>
+    <dd><span class="badge status-{{ request().status }}">{{ statusLabels[request().status] }}</span></dd>
+    <dt>עדיפות</dt>
+    <dd><span class="badge priority-{{ request().priority }}">{{ priorityLabels[request().priority] }}</span></dd>
+    <dt>מטפל</dt>
+    <dd>{{ request().assignedTo ?? 'טרם שובץ' }}</dd>
+    <dt>נוצרה</dt>
+    <dd>{{ request().createdAt | localDateTime }}</dd>
+    <dt>עודכנה</dt>
+    <dd>{{ request().updatedAt | localDateTime }}</dd>
+    <dt>גרסה</dt>
+    <dd>{{ request().version }}</dd>
+  </dl>
+
+  <section class="section" aria-labelledby="status-change-title">
+    <h4 id="status-change-title">עדכון סטטוס</h4>
+
+    @if (nextStatuses().length === 0) {
+      <p class="muted">"{{ statusLabels[request().status] }}" הוא סטטוס סופי, ואין ממנו מעברים.</p>
+    } @else {
+      <div class="status-form">
+        <select aria-label="סטטוס חדש" [disabled]="saving()" (change)="onStatusSelected($event)">
+          <option value="" [selected]="selectedStatus() === ''">בחירת סטטוס חדש…</option>
+          @for (status of nextStatuses(); track status) {
+            <option [value]="status" [selected]="status === selectedStatus()">{{ statusLabels[status] }}</option>
+          }
+        </select>
+        <button type="button" [disabled]="!selectedStatus() || !currentUser.name() || saving()" (click)="save()">
+          {{ saving() ? 'שומר…' : 'עדכון' }}
+        </button>
+      </div>
+      @if (!currentUser.name()) {
+        <p class="hint">כדי לעדכן, בחרו "משתמש נוכחי" בראש המסך.</p>
+      }
+    }
+
+    @if (message(); as message) {
+      <div class="alert alert-{{ message.kind }}" [attr.role]="message.kind === 'success' ? 'status' : 'alert'">
+        {{ message.text }}
+      </div>
+    }
+  </section>
+
+  <section class="section" aria-labelledby="history-title" [attr.aria-busy]="history().loading">
+    <h4 id="history-title">היסטוריית שינויים</h4>
+
+    @if (history().error; as error) {
+      <div class="alert alert-error" role="alert">{{ error }}</div>
+    } @else if (history().data; as changes) {
+      @if (changes.length === 0) {
+        <p class="muted">לא בוצעו שינויי סטטוס דרך המערכת.</p>
+      } @else {
+        <ol class="history">
+          @for (change of changes; track change.id) {
+            <li>
+              <span class="badge status-{{ change.previousStatus }}">{{ statusLabels[change.previousStatus] }}</span>
+              ←
+              <span class="badge status-{{ change.newStatus }}">{{ statusLabels[change.newStatus] }}</span>
+              <span class="muted">{{ change.changedBy }} · {{ change.changedAt | localDateTime }}</span>
+            </li>
+          }
+        </ol>
+      }
+    } @else {
+      <p class="muted">טוען היסטוריה…</p>
+    }
+  </section>
+</aside>

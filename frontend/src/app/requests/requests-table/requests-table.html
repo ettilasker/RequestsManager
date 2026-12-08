@@ -1,0 +1,46 @@
+<div class="table-wrap" [class.is-loading]="loading()">
+  <table>
+    <thead>
+      <tr>
+        @for (column of columns; track column.label) {
+          <th scope="col" [attr.aria-sort]="ariaSort(column.field)">
+            @if (column.field; as field) {
+              <button type="button" class="sort" (click)="sort.emit(field)">
+                {{ column.label }}
+                <span class="sort-icon" aria-hidden="true">
+                  @switch (ariaSort(field)) {
+                    @case ('ascending') { ▲ }
+                    @case ('descending') { ▼ }
+                    @default { ⇅ }
+                  }
+                </span>
+              </button>
+            } @else {
+              {{ column.label }}
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (request of items(); track request.id) {
+        <tr
+          tabindex="0"
+          [class.selected]="request.id === selectedId()"
+          [attr.aria-selected]="request.id === selectedId()"
+          (click)="select.emit(request)"
+          (keydown.enter)="select.emit(request)"
+        >
+          <td class="num">{{ request.id }}</td>
+          <td>{{ request.title }}</td>
+          <td>{{ request.organizationName }}</td>
+          <td><span class="badge status-{{ request.status }}">{{ statusLabels[request.status] }}</span></td>
+          <td><span class="badge priority-{{ request.priority }}">{{ priorityLabels[request.priority] }}</span></td>
+          <td>{{ request.assignedTo ?? '—' }}</td>
+          <td class="nowrap">{{ request.createdAt | localDateTime }}</td>
+          <td class="nowrap">{{ request.updatedAt | localDateTime }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

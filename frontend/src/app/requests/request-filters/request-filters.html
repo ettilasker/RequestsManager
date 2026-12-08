@@ -1,0 +1,83 @@
+<section class="panel filters" aria-label="סינון וחיפוש">
+  <div class="row">
+    <label class="field field-search">
+      <span>חיפוש חופשי (כותרת / ארגון)</span>
+      <input
+        type="search"
+        placeholder="לדוגמה: ערעור"
+        maxlength="100"
+        [value]="query().search"
+        (input)="searchChange.emit(valueOf($event))"
+      />
+    </label>
+
+    <label class="field">
+      <span>ארגון</span>
+      <input
+        list="organizations"
+        placeholder="בחירה מהרשימה"
+        [value]="query().organizationName"
+        (change)="filtersChange.emit({ organizationName: valueOf($event) })"
+      />
+      <datalist id="organizations">
+        @for (name of options().organizations; track name) {
+          <option [value]="name"></option>
+        }
+      </datalist>
+    </label>
+
+    <label class="field">
+      <span>מטפל</span>
+      <select (change)="filtersChange.emit({ assignedTo: valueOf($event) })">
+        <option value="" [selected]="query().assignedTo === ''">כולם</option>
+        @for (name of options().assignees; track name) {
+          <option [value]="name" [selected]="name === query().assignedTo">{{ name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>נוצרה מתאריך</span>
+      <input
+        type="date"
+        [value]="query().createdFrom"
+        [max]="query().createdTo"
+        (change)="filtersChange.emit({ createdFrom: valueOf($event) })"
+      />
+    </label>
+
+    <label class="field">
+      <span>עד תאריך (כולל)</span>
+      <input
+        type="date"
+        [value]="query().createdTo"
+        [min]="query().createdFrom"
+        (change)="filtersChange.emit({ createdTo: valueOf($event) })"
+      />
+    </label>
+  </div>
+
+  <div class="row">
+    <fieldset class="chips">
+      <legend>סטטוס</legend>
+      @for (status of statuses; track status) {
+        <label class="chip" [class.chip-on]="query().status.includes(status)">
+          <input type="checkbox" [checked]="query().status.includes(status)" (change)="toggleStatus(status)" />
+          {{ statusLabels[status] }}
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="chips">
+      <legend>עדיפות</legend>
+      @for (priority of priorities; track priority) {
+        <label class="chip" [class.chip-on]="query().priority.includes(priority)">
+          <input type="checkbox" [checked]="query().priority.includes(priority)" (change)="togglePriority(priority)" />
+          {{ priorityLabels[priority] }}
+        </label>
+      }
+    </fieldset>
+
+    <button type="button" class="secondary reset" (click)="reset.emit()">ניקוי סינון</button>
+  </div>
+</section>

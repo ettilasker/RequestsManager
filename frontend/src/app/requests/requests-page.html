@@ -1,0 +1,70 @@
+<header class="page-header">
+  <h1>ניהול פניות</h1>
+  <label class="current-user">
+    משתמש נוכחי
+    <select (change)="onCurrentUserSelected($event)">
+      <option value="" [selected]="!currentUser.name()">— בחירה —</option>
+      @for (name of store.filterOptions().assignees; track name) {
+        <option [value]="name" [selected]="name === currentUser.name()">{{ name }}</option>
+      }
+    </select>
+  </label>
+</header>
+
+<app-summary-panel [state]="store.summary()" (retry)="store.retrySummary()" />
+
+<app-request-filters
+  [query]="store.query()"
+  [options]="store.filterOptions()"
+  (searchChange)="store.search($event)"
+  (filtersChange)="store.setFilters($event)"
+  (reset)="store.resetFilters()"
+/>
+
+<div class="layout" [class.with-details]="selected()">
+  @let list = store.list();
+  <section class="panel results" aria-label="רשימת פניות" [attr.aria-busy]="list.loading">
+    @if (list.error) {
+      <div class="alert alert-error" role="alert">
+        {{ list.error }}
+        <button type="button" class="link" (click)="store.retryList()">נסו שוב</button>
+      </div>
+    } @else if (list.data; as page) {
+      @if (page.totalCount === 0) {
+        <div class="empty">
+          <p>לא נמצאו פניות שתואמות לסינון.</p>
+          <button type="button" class="secondary" (click)="store.resetFilters()">ניקוי סינון</button>
+        </div>
+      } @else {
+        <app-requests-table
+          [items]="page.items"
+          [query]="store.query()"
+          [selectedId]="selected()?.id ?? null"
+          [loading]="list.loading"
+          (sort)="store.sortBy($event)"
+          (select)="selected.set($event)"
+        />
+        <app-paginator
+          [page]="page.page"
+          [pageSize]="page.pageSize"
+          [totalCount]="page.totalCount"
+          [totalPages]="page.totalPages"
+          [disabled]="list.loading"
+          (pageChange)="store.goToPage($event)"
+          (pageSizeChange)="store.setPageSize($event)"
+        />
+      }
+    } @else {
+      <p class="loading" role="status">טוען פניות…</p>
+    }
+  </section>
+
+  @if (selected(); as request) {
+    <app-request-details
+      [request]="request"
+      [allowedTransitions]="store.allowedTransitions()"
+      (changed)="onRequestChanged($event)"
+      (closed)="selected.set(null)"
+    />
+  }
+</div>
